@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.teams.usermanagement.mapper.LoginLogMapper">
+
+    <!-- Query Login Log Page -->
+    <select id="selectLoginLogPage" resultType="com.teams.usermanagement.entity.LoginLog">
+        SELECT *
+        FROM sys_login_log
+        <where>
+            1=1
+            <if test="query.keyword != null and query.keyword != ''">
+                AND (username LIKE CONCAT('%', #{query.keyword}, '%')
+                OR operator_name LIKE CONCAT('%', #{query.keyword}, '%')
+                OR login_ip LIKE CONCAT('%', #{query.keyword}, '%'))
+            </if>
+            <if test="query.operatorId != null">
+                AND operator_id = #{query.operatorId}
+            </if>
+            <if test="query.status != null">
+                AND status = #{query.status}
+            </if>
+            <if test="query.startDate != null and query.startDate != ''">
+                AND DATE(login_time) >= #{query.startDate}
+            </if>
+            <if test="query.endDate != null and query.endDate != ''">
+                AND DATE(login_time) &lt;= #{query.endDate}
+            </if>
+        </where>
+        ORDER BY login_time DESC
+    </select>
+
+    <!-- Delete Old Logs -->
+    <delete id="deleteOldLogs">
+        DELETE FROM sys_login_log
+        WHERE login_time &lt; DATE_SUB(NOW(), INTERVAL #{days} DAY)
+    </delete>
+
+    <!-- Count Recent Failed Login Attempts -->
+    <select id="countRecentFailedLogins" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM sys_login_log
+        WHERE username = #{username}
+          AND status = 0
+          AND login_time >= DATE_SUB(NOW(), INTERVAL #{minutes} MINUTE)
+    </select>
+
+</mapper>

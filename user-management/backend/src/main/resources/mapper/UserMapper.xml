@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.teams.usermanagement.mapper.UserMapper">
+
+    <!-- Result Map -->
+    <resultMap id="UserVOResultMap" type="com.teams.usermanagement.vo.UserVO">
+        <id column="id" property="id"/>
+        <result column="username" property="username"/>
+        <result column="real_name" property="realName"/>
+        <result column="nickname" property="nickname"/>
+        <result column="email" property="email"/>
+        <result column="phone" property="phone"/>
+        <result column="gender" property="gender"/>
+        <result column="avatar" property="avatar"/>
+        <result column="department_id" property="departmentId"/>
+        <result column="department_name" property="departmentName"/>
+        <result column="position" property="position"/>
+        <result column="employee_no" property="employeeNo"/>
+        <result column="status" property="status"/>
+        <result column="type" property="type"/>
+        <result column="is_admin" property="isAdmin"/>
+        <result column="last_login_at" property="lastLoginAt"/>
+        <result column="last_login_ip" property="lastLoginIp"/>
+        <result column="password_updated_at" property="passwordUpdatedAt"/>
+        <result column="expire_at" property="expireAt"/>
+        <result column="remark" property="remark"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <!-- Query User Page -->
+    <select id="selectUserPage" resultMap="UserVOResultMap">
+        SELECT
+            u.id,
+            u.username,
+            u.real_name,
+            u.nickname,
+            u.email,
+            u.phone,
+            u.gender,
+            u.avatar,
+            u.department_id,
+            d.department_name,
+            u.position,
+            u.employee_no,
+            u.status,
+            u.type,
+            u.is_admin,
+            u.last_login_at,
+            u.last_login_ip,
+            u.password_updated_at,
+            u.expire_at,
+            u.remark,
+            u.created_at,
+            u.updated_at
+        FROM sys_user u
+        LEFT JOIN sys_department d ON u.department_id = d.id AND d.deleted = 0
+        <where>
+            u.deleted = 0
+            <if test="query.keyword != null and query.keyword != ''">
+                AND (u.username LIKE CONCAT('%', #{query.keyword}, '%')
+                OR u.real_name LIKE CONCAT('%', #{query.keyword}, '%')
+                OR u.phone LIKE CONCAT('%', #{query.keyword}, '%')
+                OR u.email LIKE CONCAT('%', #{query.keyword}, '%')
+                OR u.employee_no LIKE CONCAT('%', #{query.keyword}, '%'))
+            </if>
+            <if test="query.username != null and query.username != ''">
+                AND u.username LIKE CONCAT('%', #{query.username}, '%')
+            </if>
+            <if test="query.realName != null and query.realName != ''">
+                AND u.real_name LIKE CONCAT('%', #{query.realName}, '%')
+            </if>
+            <if test="query.phone != null and query.phone != ''">
+                AND u.phone LIKE CONCAT('%', #{query.phone}, '%')
+            </if>
+            <if test="query.email != null and query.email != ''">
+                AND u.email LIKE CONCAT('%', #{query.email}, '%')
+            </if>
+            <if test="query.departmentId != null">
+                AND u.department_id = #{query.departmentId}
+            </if>
+            <if test="query.status != null">
+                AND u.status = #{query.status}
+            </if>
+            <if test="query.type != null">
+                AND u.type = #{query.type}
+            </if>
+            <if test="query.employeeNo != null and query.employeeNo != ''">
+                AND u.employee_no LIKE CONCAT('%', #{query.employeeNo}, '%')
+            </if>
+            <if test="query.startDate != null and query.startDate != ''">
+                AND DATE(u.created_at) >= #{query.startDate}
+            </if>
+            <if test="query.endDate != null and query.endDate != ''">
+                AND DATE(u.created_at) &lt;= #{query.endDate}
+            </if>
+        </where>
+        <choose>
+            <when test="query.sortField != null and query.sortField != ''">
+                ORDER BY ${query.sortField}
+                <if test="query.sortOrder != null and query.sortOrder != ''">
+                    ${query.sortOrder}
+                </if>
+            </when>
+            <otherwise>
+                ORDER BY u.id DESC
+            </otherwise>
+        </choose>
+    </select>
+
+    <!-- Query User Detail -->
+    <select id="selectUserDetailById" resultMap="UserVOResultMap">
+        SELECT
+            u.id,
+            u.username,
+            u.real_name,
+            u.nickname,
+            u.email,
+            u.phone,
+            u.gender,
+            u.avatar,
+            u.department_id,
+            d.department_name,
+            u.position,
+            u.employee_no,
+            u.status,
+            u.type,
+            u.is_admin,
+            u.last_login_at,
+            u.last_login_ip,
+            u.password_updated_at,
+            u.expire_at,
+            u.remark,
+            u.created_at,
+            u.updated_at
+        FROM sys_user u
+        LEFT JOIN sys_department d ON u.department_id = d.id AND d.deleted = 0
+        WHERE u.id = #{userId} AND u.deleted = 0
+    </select>
+
+    <!-- Query User IDs by Role ID -->
+    <select id="selectUserIdsByRoleId" resultType="java.lang.Long">
+        SELECT user_id
+        FROM sys_user_role
+        WHERE role_id = #{roleId}
+    </select>
+
+    <!-- Count Users by Department ID -->
+    <select id="countByDepartmentId" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM sys_user
+        WHERE department_id = #{departmentId} AND deleted = 0
+    </select>
+
+    <!-- Update Last Login -->
+    <update id="updateLastLogin">
+        UPDATE sys_user
+        SET last_login_at = NOW(),
+            last_login_ip = #{ip}
+        WHERE id = #{userId}
+    </update>
+
+    <!-- Reset Password -->
+    <update id="resetPassword">
+        UPDATE sys_user
+        SET password = #{password},
+            password_updated_at = NOW()
+        WHERE id = #{userId}
+    </update>
+
+</mapper>

@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.teams.usermanagement.mapper.RoleMapper">
+
+    <!-- Result Map -->
+    <resultMap id="RoleVOResultMap" type="com.teams.usermanagement.vo.RoleVO">
+        <id column="id" property="id"/>
+        <result column="role_name" property="roleName"/>
+        <result column="role_code" property="roleCode"/>
+        <result column="data_scope" property="dataScope"/>
+        <result column="status" property="status"/>
+        <result column="sort_order" property="sortOrder"/>
+        <result column="is_system" property="isSystem"/>
+        <result column="description" property="description"/>
+        <result column="user_count" property="userCount"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <!-- Query Role Page -->
+    <select id="selectRolePage" resultMap="RoleVOResultMap">
+        SELECT
+            r.id,
+            r.role_name,
+            r.role_code,
+            r.data_scope,
+            r.status,
+            r.sort_order,
+            r.is_system,
+            r.description,
+            r.created_at,
+            r.updated_at
+            <if test="query.includeUserCount != null and query.includeUserCount">
+                ,(SELECT COUNT(*) FROM sys_user_role ur WHERE ur.role_id = r.id) as user_count
+            </if>
+        FROM sys_role r
+        <where>
+            r.deleted = 0
+            <if test="query.keyword != null and query.keyword != ''">
+                AND (r.role_name LIKE CONCAT('%', #{query.keyword}, '%')
+                OR r.role_code LIKE CONCAT('%', #{query.keyword}, '%'))
+            </if>
+            <if test="query.roleName != null and query.roleName != ''">
+                AND r.role_name LIKE CONCAT('%', #{query.roleName}, '%')
+            </if>
+            <if test="query.roleCode != null and query.roleCode != ''">
+                AND r.role_code LIKE CONCAT('%', #{query.roleCode}, '%')
+            </if>
+            <if test="query.status != null">
+                AND r.status = #{query.status}
+            </if>
+            <if test="query.isSystem != null">
+                AND r.is_system = #{query.isSystem}
+            </if>
+        </where>
+        <choose>
+            <when test="query.sortField != null and query.sortField != ''">
+                ORDER BY ${query.sortField}
+                <if test="query.sortOrder != null and query.sortOrder != ''">
+                    ${query.sortOrder}
+                </if>
+            </when>
+            <otherwise>
+                ORDER BY r.sort_order ASC, r.id DESC
+            </otherwise>
+        </choose>
+    </select>
+
+    <!-- Query Role Detail -->
+    <select id="selectRoleDetailById" resultMap="RoleVOResultMap">
+        SELECT
+            r.id,
+            r.role_name,
+            r.role_code,
+            r.data_scope,
+            r.status,
+            r.sort_order,
+            r.is_system,
+            r.description,
+            (SELECT COUNT(*) FROM sys_user_role ur WHERE ur.role_id = r.id) as user_count,
+            r.created_at,
+            r.updated_at
+        FROM sys_role r
+        WHERE r.id = #{roleId} AND r.deleted = 0
+    </select>
+
+    <!-- Query Roles by User ID -->
+    <select id="selectRolesByUserId" resultType="com.teams.usermanagement.entity.Role">
+        SELECT r.*
+        FROM sys_role r
+        INNER JOIN sys_user_role ur ON r.id = ur.role_id
+        WHERE ur.user_id = #{userId}
+          AND r.deleted = 0
+          AND r.status = 1
+        ORDER BY r.sort_order ASC
+    </select>
+
+    <!-- Query Role Codes by User ID -->
+    <select id="selectRoleCodesByUserId" resultType="java.lang.String">
+        SELECT r.role_code
+        FROM sys_role r
+        INNER JOIN sys_user_role ur ON r.id = ur.role_id
+        WHERE ur.user_id = #{userId}
+          AND r.deleted = 0
+          AND r.status = 1
+    </select>
+
+    <!-- Query Role IDs by User ID -->
+    <select id="selectRoleIdsByUserId" resultType="java.lang.Long">
+        SELECT r.id
+        FROM sys_role r
+        INNER JOIN sys_user_role ur ON r.id = ur.role_id
+        WHERE ur.user_id = #{userId}
+          AND r.deleted = 0
+          AND r.status = 1
+    </select>
+
+</mapper>
