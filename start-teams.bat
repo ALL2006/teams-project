@@ -1,79 +1,82 @@
 @echo off
 REM Agent Teams 启动脚本 (Windows)
-REM 使用 Claude Code Python API 启动多个协作会话
+REM Agent Teams 已通过配置文件启用
 
 setlocal
 
 set PROJECT_DIR=E:\工作区\teams-project
 
 echo ============================================================
-echo 🚀 Agent Teams 启动脚本
+echo 🚀 Agent Teams 配置完成
 echo ============================================================
 echo.
 
-REM 检查 claude-api 是否已安装
-claude --version >nul 2>&1
-if %errorlevel% neq 0 (
-    echo ❌ claude-api 未安装
-    echo 请先安装: pip install claude-api
-    pause
-    exit /b 1
-)
-
-echo ✅ claude-api 已安装
+echo ✅ Agent Teams 已启用
+echo    配置文件: %USERPROFILE%\.claude\settings.local.json
+echo    环境变量: CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1
+echo    Teammate 模式: in-process
 echo.
 
 echo ============================================================
-echo 📋 团队成员
+echo 📋 如何使用 Agent Teams
 echo ============================================================
 echo.
-echo 👑 Team Lead (协调者)
-echo    职责: 任务分解、分配、监控、协调
-echo    Prompt: %PROJECT_DIR%\prompts\team-lead.md
+echo 方式 1: 自然语言创建团队（推荐）
 echo.
-echo 👨‍💻 Backend Developer (后端开发)
-echo    职责: Spring Boot 后端开发
-echo    Prompt: %PROJECT_DIR%\prompts\backend-dev.md
+echo   在 Claude Code 中输入：
+echo   --------------------------------------------------------
+echo   创建一个代理团队来开发用户管理系统。
+echo   需要 3 个队友：
+echo   - Backend Developer: 负责 Spring Boot 后端开发
+echo   - Frontend Developer: 负责 Vue 3 前端开发
+echo   - Test Engineer: 负责测试用例编写
+echo   --------------------------------------------------------
 echo.
-echo 🎨 Frontend Developer (前端开发)
-echo    职责: Vue 3 前端开发
-echo    Prompt: %PROJECT_DIR%\prompts\frontend-dev.md
+
+echo 方式 2: 使用角色提示词
 echo.
-echo 🧪 Test Engineer (测试工程师)
-echo    职责: 测试用例编写、自动化测试
-echo    Prompt: %PROJECT_DIR%\prompts\test-engineer.md
+echo   1. 在 Claude Code 中创建团队
+echo   2. 为每个队友指定对应的角色提示词
+echo   3. 提示词文件位于: %PROJECT_DIR%\prompts\
+echo.
+echo   可用角色:
+echo   - team-lead.md      (Team Lead / 协调者)
+echo   - backend-dev.md    (Backend Developer / 后端开发)
+echo   - frontend-dev.md   (Frontend Developer / 前端开发)
+echo   - test-engineer.md  (Test Engineer / 测试工程师)
 echo.
 
 echo ============================================================
-echo 📝 使用方式
+echo 🎮 团队控制快捷键
 echo ============================================================
 echo.
-echo 方式 1: 在 Claude Code 中使用 /new 命令创建新会话
-echo   1. 当前会话作为 Team Lead
-echo   2. 输入 /new 创建新会话
-echo   3. 在新会话中使用对应的 prompt 文件内容作为系统指令
+echo   Shift+Up/Down   - 选择队友并发送消息
+echo   Enter           - 查看队友的会话
+echo   Escape          - 中断队友的当前操作
+echo   Ctrl+T          - 切换任务列表
+echo   Shift+Tab       - 进入委托模式
 echo.
-echo 方式 2: 使用 claude CLI (需要分别启动)
-echo   启动 Team Lead:
-echo   claude chat --session team-lead
-echo.
-echo   启动 Backend Developer:
-echo   claude chat --session backend-dev
-echo.
-echo   启动 Frontend Developer:
-echo   claude chat --session frontend-dev
-echo.
-echo   启动 Test Engineer:
-echo   claude chat --session test-engineer
-echo.
+
 echo ============================================================
-echo 💡 提示
+echo 💡 使用示例
 echo ============================================================
 echo.
-echo - 所有团队成员共享 Git 仓库: %PROJECT_DIR%\.git
-echo - 使用 git status 查看其他成员的代码变更
-echo - 使用 git pull 同步最新代码
-echo - 使用 git push/pull 实现代码共享
+echo 创建队友:
+echo   创建一个后端开发队友，使用 Spring Boot 框架
+echo.
+echo 关闭队友:
+echo   请后端开发队友关闭
+echo.
+echo 清理团队:
+echo   清理团队资源
+echo.
+
+echo ============================================================
+echo 📚 参考资源
+echo ============================================================
+echo.
+echo - Official Docs: https://code.claude.com/docs/en/agent-teams
+echo - Medium Guide: https://darasoba.medium.com/how-to-set-up-and-use-claude-code-agent-teams
 echo.
 
 pause
